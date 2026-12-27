@@ -1,2 +1,64 @@
 # Protease_pipeline
 Pipeline to identify distribution of protease families across a curated host-associated genus set
+
+**Read MEROPS headers and host-associated genus list**
+
+`x <- grep("^>", readLines("peptidase_seq_header.txt"), value = TRUE)`
+
+`tax <- read.csv("host_associated_bacteria_nonredundant.csv",stringsAsFactors = FALSE,check.names = FALSE)`
+
+**Extract organism name from MEROPS headers**
+
+`This will also handle nested text such as Pseudomonas sp. (strain NK87)`
+
+`species <- sub(".*\\(([^()]*(?:\\([^()]*\\)[^()]*)*)\\)\\s*\\[[^]]+\\].*","\\1",x,perl = TRUE)`
+
+`species <- trimws(gsub("[{}]", "", species))`
+
+**Extract genus. This also handles names beginning with "Candidatus"**
+
+`genus <- sub("^(?:Candidatus\\s+)?([^ ]+).*","\\1",species,perl = TRUE)`
+
+**Create nonredundant genus-to-phylum lookup**
+
+`tax_lookup <- unique(tax[, c("Genus", "Phylum")])`
+
+`tax_lookup$Genus <- trimws(tax_lookup$Genus)`
+
+`tax_lookup$Phylum <- trimws(tax_lookup$Phylum)`
+
+`tax_lookup <- tax_lookup[!duplicated(tolower(tax_lookup$Genus)),]`
+
+**Correct historical/old species names with new nomenclature**
+
+`alias <- read.csv("species_aliases.csv",stringsAsFactors = FALSE)`
+
+`binomial <- tolower(sub("^(?:Candidatus\\s+)?([^ ]+ [^ ]+).*","\\1",species,perl = TRUE))`
+
+`a <- match(binomial,tolower(trimws(alias$Old_species)))`
+
+`genus[!is.na(a)] <- trimws(alias$Current_genus[a[!is.na(a)]])`
+
+
+**Match corrected genus names to the host-associated list**
+
+`i <- match(tolower(genus),tolower(tax_lookup$Genus))`
+
+`keep <- !is.na(i)`
+
+**Final retained MEROPS records. This is the output found in Table S2**
+
+`results <- data.frame(
+ "MEROPS ID" = sub("^>(\\S+).*", "\\1", x[keep]),
+  Species = species[keep],
+  Genus = tax_lookup$Genus[i[keep]],
+  Phylum = tax_lookup$Phylum[i[keep]],
+  Protease_family = sub(
+    ".*#([^#]+)#.*",
+    "\\1",
+    x[keep]
+  ),
+  check.names = FALSE
+)`
+
+`write.table(results, file = "filtered_host_MEROPS_table.txt", sep = '\t', quote = F,col.names = T)`
