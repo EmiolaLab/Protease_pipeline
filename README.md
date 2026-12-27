@@ -82,7 +82,7 @@ the following Pfam Identifiers: PF01640 (C10), PF01364 (C25), PF03571 (M49), and
 
 **Extract the current genus from UniProt taxonomy**
 
-d$Genus <- sub(".*(?:^|, )([^,]+) \\(genus\\).*", "\\1", d$&#96;Taxonomic lineage`, perl=TRUE)
+``d$Genus <- sub(".*(?:^|, )([^,]+) \\(genus\\).*", "\\1", d$`Taxonomic lineage`, perl=TRUE)``
 
 `d$key <- tolower(d$Genus) #Case-insensitive match to the 433 host-associated genera`
 
