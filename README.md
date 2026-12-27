@@ -62,3 +62,40 @@ Pipeline to identify distribution of protease families across a curated host-ass
 )`
 
 `write.table(results, file = "filtered_host_MEROPS_table.txt", sep = '\t', quote = F,col.names = T)`
+
+## UniProtKB ANALYSIS
+
+`rm(list=ls())`
+
+`tax <- read.csv("host_associated_bacteria_nonredundant.csv")`
+
+`#The input files are the hits of C10, C25, M49, and S46 when UniProtKB was queried using 
+the following Pfam Identifiers: PF01640 (C10), PF01364 (C25), PF03571 (M49), and PF10459 (S46)`
+
+`files <- c(C10="C10_uniprot.tsv", C25="C25_uniprot.tsv", M49="M49_uniprot.tsv", S46="S46_uniprot.tsv")`
+
+`d <- do.call(rbind, lapply(names(files), function(f) {
+  x <- read.delim(files[f], check.names=FALSE)
+  x$Family <- f
+  x
+}))`
+
+**Extract the current genus from UniProt taxonomy**
+
+d$Genus <- sub(".*(?:^|, )([^,]+) \\(genus\\).*", "\\1", d$&#96;Taxonomic lineage`, perl=TRUE)
+
+`d$key <- tolower(d$Genus) #Case-insensitive match to the 433 host-associated genera`
+
+`tax$key <- tolower(tax$Genus)`
+
+`d <- merge(d, tax[c("key", "Phylum")], by="key")`
+
+**Count entries and calculate the phylum distribution within each family**
+
+`out <- aggregate(Entry ~ Family + Phylum, d, length)`
+
+`names(out)[3] <- "UniProt_entries"`
+
+`out$Prop <- round(out$UniProt_entries / ave(out$UniProt_entries, out$Family, FUN=sum), 2)`
+
+
