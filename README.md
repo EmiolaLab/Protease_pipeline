@@ -1,5 +1,5 @@
 # Protease_pipeline
-Pipeline to identify distribution of protease families across a curated host-associated genus set
+R-script to identify distribution of protease families across a curated host-associated genus set
 
 **Read MEROPS headers and host-associated genus list**
 
