@@ -94,11 +94,13 @@ the following Pfam Identifiers: PF01640 (C10), PF01364 (C25), PF03571 (M49), and
 
 `files <- c(C10="C10_uniprot.tsv", C25="C25_uniprot.tsv", M49="M49_uniprot.tsv", S46="S46_uniprot.tsv")`
 
-`d <- do.call(rbind, lapply(names(files), function(f) {
+```r
+d <- do.call(rbind, lapply(names(files), function(f) {
   x <- read.delim(files[f], check.names=FALSE)
   x$Family <- f
   x
-}))`
+}))
+```
 
 **Extract the current genus from UniProt taxonomy**
 
