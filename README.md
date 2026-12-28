@@ -3,6 +3,8 @@ Pipeline to identify distribution of protease families across a curated host-ass
 
 **Read MEROPS headers and host-associated genus list**
 
+`library(dplyr)`
+
 `x <- grep("^>", readLines("peptidase_seq_header.txt"), value = TRUE)`
 
 `tax <- read.csv("host_associated_bacteria_nonredundant.csv",stringsAsFactors = FALSE,check.names = FALSE)`
@@ -69,7 +71,7 @@ Pipeline to identify distribution of protease families across a curated host-ass
 
 `distribution <- as.data.frame(table(data))`
 
-**Protease family must be present in at least 200 Bacteroidota genomes**
+**Retain protease families with more than 200 Bacteroidota-associated MEROPS records**
 
 `Bacteroides_protease <- distribution[grep("Bacteroidota", distribution$Phylum),]`
 
@@ -79,6 +81,7 @@ Pipeline to identify distribution of protease families across a curated host-ass
 
 `B_family <- B_family %>% count(Protease_family, Phylum) %>% group_by(Protease_family) %>% mutate(RelAbundance = n / sum(n))`
 
+`write.table(B_family, file = "MEROPS_family_phylum_distribution.txt", sep = '\t', quote = F,col.names = T)`
 
 ## UniProtKB ANALYSIS
 
