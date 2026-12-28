@@ -63,6 +63,23 @@ Pipeline to identify distribution of protease families across a curated host-ass
 
 `write.table(results, file = "filtered_host_MEROPS_table.txt", sep = '\t', quote = F,col.names = T)`
 
+**Filter to obtain protease families enriched in Bacteroidota**
+
+`data <- results[,4:5]`
+
+`distribution <- as.data.frame(table(data))`
+
+**Protease family must be present in at least 200 Bacteroidota genomes**
+
+`Bacteroides_protease <- distribution[grep("Bacteroidota", distribution$Phylum),]`
+
+`Bacteroides_protease <- Bacteroides_protease[which(Bacteroides_protease$Freq > 200),]`
+
+`B_family <- data[data$Protease_family %in% unique(Bacteroides_protease$Protease_family), ]`
+
+`B_family <- B_family %>% count(Protease_family, Phylum) %>% group_by(Protease_family) %>% mutate(RelAbundance = n / sum(n))`
+
+
 ## UniProtKB ANALYSIS
 
 `rm(list=ls())`
